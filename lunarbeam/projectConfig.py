@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, List, Tuple
 
-from navReader import validate_nav
-from pdfUtil import validate_pdf
-from searchFiles import discover_files
+from lunarbeam.navReader import validate_nav
+from lunarbeam.pdfUtil import validate_pdf
+from lunarbeam.searchFiles import discover_files
 
 
 @dataclass

@@ -1,10 +1,11 @@
-from cli import parse_args
-from htmlGenerator import generate_html
-from hyperlinkExtractor import extract_media_and_links
-from logicalPage import reconstruct_overlays
-from noteTaker import extract_notes
-from projectConfig import phase1_discovery
-from render import render_slides
+#LunarBeam/main.py
+from lunarbeam.cli import parse_args
+from lunarbeam.htmlGenerator import generate_html
+from lunarbeam.hyperlinkExtractor import extract_media_and_links
+from lunarbeam.logicalPage import reconstruct_overlays
+from lunarbeam.noteTaker import extract_notes
+from lunarbeam.projectConfig import phase1_discovery
+from lunarbeam.render import render_slides
 
 
 def main():
