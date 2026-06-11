@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.pdf
+*.nav
+*.aux
+*.snm
+*.vrb
+*.out
+*.log
+output/
+.venv/

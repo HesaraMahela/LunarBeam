@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: sans-serif; }
+        #presentation {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            background: #000;
+        }
+        .slide-wrapper {
+            position: relative; width: 100%; height: 0;
+            padding-bottom: {{ (image_height / image_width) * 100 }}%;
+            max-width: 100%; max-height: 100%;
+            background: #000;
+        }
+        .slide-wrapper img {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; object-fit: fill;
+        }
+        .overlay-container {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; pointer-events: none;
+        }
+        .overlay-link {
+            position: absolute; display: block;
+            pointer-events: auto; cursor: pointer; z-index: 10;
+            background: rgba(61, 237, 205, 0.2);
+            border: 1px dashed rgba(255,255,255,0.5);
+            transition: background 0.2s;
+        }
+        .overlay-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            outline: 2px solid white;
+        }
+        .overlay-media {
+            position: absolute; pointer-events: auto; z-index: 5;
+        }
+        video.overlay-media { object-fit: fill; cursor: pointer; }
+
+        #toolbar {
+            position: fixed; bottom: 20px; right: 20px; z-index: 2000;
+            background: rgba(0,0,0,0.7); border-radius: 8px; padding: 6px 10px;
+            display: flex; gap: 8px;
+        }
+        #toolbar button {
+            background: #333; border: none; color: #fff; border-radius: 4px;
+            padding: 6px 10px; cursor: pointer; font-size: 14px;
+        }
+        #toolbar button:hover { background: #555; }
+        #toolbar button.active { background: #c00; }
+
+        #laser-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1000; display: none;
+        }
+
+        /* dynamic cursor style will be injected */
+    </style>
+</head>
+<body>
+    <div id="presentation"></div>
+    <canvas id="laser-canvas"></canvas>
+
+    <!-- Toolbar without video button -->
+    <div id="toolbar">
+        <button id="btn-laser" title="Laser pointer (L)">🔴 Laser</button>
+        <button id="btn-cursor" title="Show cursor (C)">🖱️ Cursor</button>
+        <button id="btn-links" title="Toggle link visibility (H)">🔗 Links</button>
+    </div>
+
+    <script>
+        const slides = {{ all_steps_json | safe }};
+        const pageToSlideIndex = {{ page_to_slide_index_json | safe }};
+    </script>
+
+    <script>
+        // ----- state -----
+        let currentIndex = 0;
+        let laserOn = false;
+        let cursorVisible = true;
+        let linksVisible = true;
+
+        const presentation = document.getElementById('presentation');
+        const laserCanvas = document.getElementById('laser-canvas');
+        const ctx = laserCanvas.getContext('2d');
+
+        // Cursor style element
+        const cursorStyle = document.createElement('style');
+        document.head.appendChild(cursorStyle);
+        cursorStyle.textContent = `
+            body, .overlay-link, video { cursor: auto !important; }
+            .overlay-link { cursor: pointer !important; }
+        `; // default visible
+
+        // ----- create slide wrapper (only once) -----
+        function createSlideWrapper() {
+            const old = document.querySelector('.slide-wrapper');
+            if (old) old.remove();
+            const wrapper = document.createElement('div');
+            wrapper.className = 'slide-wrapper';
+            const img = document.createElement('img');
+            img.alt = 'slide';
+            wrapper.appendChild(img);
+            const overlayDiv = document.createElement('div');
+            overlayDiv.className = 'overlay-container';
+            wrapper.appendChild(overlayDiv);
+            presentation.appendChild(wrapper);
+            return { wrapper, img, overlayDiv };
+        }
+
+        let { wrapper, img, overlayDiv } = createSlideWrapper();
+
+        function renderSlide(index) {
+            const slide = slides[index];
+            if (!slide) return;
+            img.src = slide.image;
+            overlayDiv.innerHTML = '';
+
+            // Links
+            slide.links.forEach(link => {
+                const a = document.createElement('a');
+                a.className = 'overlay-link';
+                a.style.left = link.x + '%';
+                a.style.top = link.y + '%';
+                a.style.width = link.w + '%';
+                a.style.height = link.h + '%';
+                if (link.type === 'url') {
+                    a.href = link.url;
+                    a.target = '_blank';
+                } else {
+                    a.href = '#';
+                    a.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        goToPage(link.target_page);
+                    });
+                }
+                if (!linksVisible) a.style.display = 'none';
+                overlayDiv.appendChild(a);
+            });
+
+            // Media
+            slide.media.forEach(med => {
+                let el;
+                if (med.type === 'video') {
+                    el = document.createElement('video');
+                    el.src = med.src;
+                    el.autoplay = med.autoplay;
+                    el.loop = med.loop;
+                    el.muted = med.muted;
+                    el.setAttribute('playsinline', '');
+                    el.controls = true;
+                } else if (med.type === 'gif') {
+                    el = document.createElement('img');
+                    el.src = med.src;
+                }
+                if (el) {
+                    el.className = 'overlay-media';
+                    el.style.left = med.x + '%';
+                    el.style.top = med.y + '%';
+                    el.style.width = med.w + '%';
+                    el.style.height = med.h + '%';
+                    overlayDiv.appendChild(el);
+                }
+            });
+        }
+
+        function goToSlide(index) {
+            if (index < 0) index = 0;
+            if (index >= slides.length) index = slides.length - 1;
+            currentIndex = index;
+            renderSlide(currentIndex);
+        }
+
+        function goToPage(physPage) {
+            const idx = pageToSlideIndex[physPage];
+            if (idx !== undefined) goToSlide(idx);
+        }
+
+        // Keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault(); goToSlide(currentIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault(); goToSlide(currentIndex - 1);
+            } else if (e.key === 'Home') {
+                goToSlide(0);
+            } else if (e.key === 'End') {
+                goToSlide(slides.length - 1);
+            } else if (e.key === 'f' || e.key === 'F') {
+                document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+            } else if (e.key === 'l' || e.key === 'L') {
+                toggleLaser();
+            } else if (e.key === 'c' || e.key === 'C') {
+                toggleCursor();
+            } else if (e.key === 'h' || e.key === 'H') {
+                toggleLinks();
+            }
+        });
+
+        // Laser
+        function toggleLaser() {
+            laserOn = !laserOn;
+            laserCanvas.style.display = laserOn ? 'block' : 'none';
+            document.body.style.cursor = laserOn ? 'crosshair' : '';
+            document.getElementById('btn-laser').classList.toggle('active', laserOn);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (!laserOn) return;
+            ctx.clearRect(0, 0, laserCanvas.width, laserCanvas.height);
+            ctx.beginPath();
+            ctx.arc(e.clientX, e.clientY, 10, 0, 2*Math.PI);
+            ctx.fillStyle = 'rgba(255,0,0,0.8)';
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        });
+
+        function resizeCanvas() {
+            laserCanvas.width = window.innerWidth;
+            laserCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Cursor toggle (bulletproof)
+        function toggleCursor() {
+            cursorVisible = !cursorVisible;
+            const btn = document.getElementById('btn-cursor');
+            btn.classList.toggle('active', cursorVisible);
+            if (cursorVisible) {
+                // restore default cursors
+                cursorStyle.textContent = `
+                    body, .overlay-link, video { cursor: auto !important; }
+                    .overlay-link { cursor: pointer !important; }
+                `;
+            } else {
+                // hide cursor everywhere
+                cursorStyle.textContent = `* { cursor: none !important; }`;
+            }
+        }
+        // initial state: cursor visible (already set in style above)
+
+        // Link visibility toggle
+        function toggleLinks() {
+            linksVisible = !linksVisible;
+            document.querySelectorAll('.overlay-link').forEach(link => {
+                link.style.display = linksVisible ? 'block' : 'none';
+            });
+            document.getElementById('btn-links').classList.toggle('active', linksVisible);
+        }
+        // initial: links visible
+        document.getElementById('btn-links').classList.add('active');
+
+        // Toolbar button click events
+        document.getElementById('btn-laser').addEventListener('click', toggleLaser);
+        document.getElementById('btn-cursor').addEventListener('click', toggleCursor);
+        document.getElementById('btn-links').addEventListener('click', toggleLinks);
+
+        // Start
+        goToSlide(0);
+    </script>
+</body>
+</html>

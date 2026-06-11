@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beamerpack"
+version = "0.1.0"
+description = "Compile a Beamer PDF into a standalone HTML presentation with clickable links, overlays, and media."
+readme = "README.md"
+license = {text = "MIT"}               # or whatever license you choose
+authors = [{name = "Your Name", email = "you@example.com"}]
+keywords = ["beamer", "latex", "presentation", "html", "pdf"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: Presentation",
+]
+
+requires-python = ">=3.9"
+dependencies = [
+    "PyMuPDF>=1.22",
+    "Jinja2>=3.1",
+    "tqdm>=4.0",
+]
+
+[project.scripts]
+beamerpack = "beamerpack.cli:main"     # after install, `beamerpack` runs main()
+
+[tool.setuptools.package-data]
+beamerpack = ["templates/*.html.j2", "templates/*.j2"]
