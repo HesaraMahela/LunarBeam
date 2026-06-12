@@ -7,8 +7,8 @@ def generate_html(config):
     env = Environment(loader=FileSystemLoader(str(template_dir)))
     template = env.get_template("index.html.j2")
 
-    img_w = config.render_resolution[0] if config.render_resolution else config.page_rect.width
-    img_h = config.render_resolution[1] if config.render_resolution else config.page_rect.height
+    img_w = config.slide_width if not config.resolution_override else config.render_resolution[0]
+    img_h = config.slide_height if not config.resolution_override else config.render_resolution[1]
 
     all_steps = []
     page_to_slide_index = {}
@@ -26,7 +26,7 @@ def generate_html(config):
                     "url": link.get("url", ""),
                     "target_page": link.get("target_page"),
                     "x": round(link["x"] / img_w * 100, 4),
-                    "y": round(link["y"] / img_h * 100, 4),
+                    "y": round(100-(link["y"] / img_h * 100), 4),
                     "w": round(link["w"] / img_w * 100, 4),
                     "h": round(link["h"] / img_h * 100, 4)
                 })
@@ -61,6 +61,7 @@ def generate_html(config):
         title=config.pdf_path.stem.replace('_', ' ').title(),
         image_width=img_w,
         image_height=img_h,
+        slide_width=config.slide_width,
         all_steps_json=json.dumps(all_steps),
         page_to_slide_index_json=json.dumps(page_to_slide_index)
     )

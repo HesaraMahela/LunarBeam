@@ -53,9 +53,9 @@ def parse_args(argv=None):
             return (1920, 1080)
 
     parser.add_argument(
-        "--resolution",
+        "--resolution","-res",
         type=parse_resolution,
-        default=(1920, 1080),  # or (1920, 1080) – pick one
-        help="Render resolution as WIDTHxHEIGHT (e.g. 1280x720). Default: 1980x1080."
+        default=None,
+        help="Render resolution as WIDTHxHEIGHT (e.g. 1280x720). Default:Document resolution."
     )
     return parser.parse_args(argv)

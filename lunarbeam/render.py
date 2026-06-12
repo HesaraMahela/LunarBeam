@@ -33,8 +33,8 @@ def render_slides(config,*args,**kwargs):
         page = doc[page_num]
         # Full slide
         pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom))
-        # config.slide_width = pix.width
-        # config.slide_height = pix.height
+        config.slide_width = pix.width
+        config.slide_height = pix.height
         slide_name = f"slide_{page_num+1:03d}.png"
         pix.save(slides_dir / slide_name)
 

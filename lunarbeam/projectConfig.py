@@ -16,6 +16,7 @@ class ProjectConfig:
     num_pages: int
     nav_entries: Optional[List[Tuple[int, int]]] # from .nav
     render_resolution: Optional[Tuple[int, int]]
+    resolution_override: bool = False
 
 
 
@@ -43,14 +44,14 @@ def phase1_discovery(args):
 
     # if --resolution is given, we can add it to config here, or pass it through kwargs to render_slides()
 
-    if "resolution" in args:
-
+    if args.resolution is not None:
         print(f"Using custom resolution: {args.resolution}")
-        # config.render_resolution = args.resolution  # or pass as kwargs to render_slides()
         render_resolution = args.resolution
+        resolution_override = True
     else:
         print("Using default resolution (max 1920x1080)")
-        render_resolution = (1920, 1080)
+        render_resolution = (1920, 1080)  # or derive from PDF/document later
+        resolution_override = False
 
     return ProjectConfig(
         pdf_path=pdf_path,
@@ -59,5 +60,6 @@ def phase1_discovery(args):
         output_dir=output_dir,
         num_pages=num_pages,
         nav_entries=nav_entries,
-    render_resolution=render_resolution
+    render_resolution=render_resolution,
+    resolution_override=resolution_override
     )

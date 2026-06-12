@@ -12,3 +12,5 @@ build/
 *.log
 output/
 .venv/
+env.txt
+out/
