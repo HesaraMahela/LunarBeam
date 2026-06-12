@@ -15,6 +15,6 @@ def validate_nav(nav_path, pdf_page_count):
         print(f"Warning: PDF has {pdf_page_count} pages, but .nav file references {nav_pages} pages.")
         # if not args.no_validate:
         #     sys.exit(1)  # or raise an exception
-    # Optionally store the mapping for later phases.
+    #todo: Optionally store the mapping for later phases.
 
     return matches  # list of (page, overlay_index)

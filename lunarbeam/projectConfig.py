@@ -16,7 +16,7 @@ class ProjectConfig:
     num_pages: int
     nav_entries: Optional[List[Tuple[int, int]]] # from .nav
     render_resolution: Optional[Tuple[int, int]]
-    # later we will add overlay mapping etc.
+
 
 
 def phase1_discovery(args):

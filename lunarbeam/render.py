@@ -21,7 +21,8 @@ def render_slides(config,*args,**kwargs):
         sys.exit()
     page0 = doc[0]
 
-    zoom = get_render_zoom(page0, **kwargs)
+    # zoom = get_render_zoom(page0, **kwargs)
+    zoom = get_render_zoom(page0, max_width=config.render_resolution[0], max_height=config.render_resolution[1])
     config.render_zoom = zoom
     config.page_rect = page0.rect  # PDF points, bottom-left origin
     thumb_zoom = 256 / page0.rect.width

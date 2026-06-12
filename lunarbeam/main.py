@@ -30,8 +30,6 @@ def main():
     print(f"Extracted metadata for {len(config.slide_metadata)} pages.")
 
     #extract_notes(config)
-    # Debug: check a page that should have an internal link
-    print("Metadata for page 12:", config.slide_metadata)
 
     generate_html(config)  # <-- Phase 6
     print("Presentation built successfully!")

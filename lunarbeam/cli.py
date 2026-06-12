@@ -1,4 +1,4 @@
-# beamerpack/cli.py (or inside __main__.py)
+# beamerpack/cli.py
 
 import argparse
 import sys
@@ -49,12 +49,13 @@ def parse_args(argv=None):
             w, h = map(int, value.lower().split('x'))
             return (w, h)
         except ValueError:
-            raise argparse.ArgumentTypeError(f"Resolution must be WIDTHxHEIGHT, got '{value}'")
+            print("Invalid resolution format. Use WIDTHxHEIGHT. Falling back to default.")
+            return (1920, 1080)
 
     parser.add_argument(
         "--resolution",
         type=parse_resolution,
         default=(1920, 1080),  # or (1920, 1080) – pick one
-        help="Render resolution as WIDTHxHEIGHT (e.g. 1280x720). Default: 1280x720."
+        help="Render resolution as WIDTHxHEIGHT (e.g. 1280x720). Default: 1980x1080."
     )
     return parser.parse_args(argv)

@@ -45,7 +45,7 @@ def extract_media_from_tex(config):
                 h = y1 - y0
                 if w > 0 and h > 0:
                     media_by_page.setdefault(phys, []).append({
-                        "type": "video",   # we assume video for now; could be sound
+                        "type": "video",   # todo: assume video for now; could be sound
                         "file": filename.strip(),
                         "x": x0, "y": y0, "w": w, "h": h,
                         "autoplay": autoplay,

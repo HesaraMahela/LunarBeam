@@ -50,7 +50,7 @@ def generate_html(config):
                 "image": step.image_file,
                 "links": links_pct,
                 "media": media_pct,
-                "notes": log_slide.notes or ""  # per logical slide; you could also have per‑step notes
+                "notes": log_slide.notes or ""
             }
             idx = len(all_steps)
             all_steps.append(step_data)
