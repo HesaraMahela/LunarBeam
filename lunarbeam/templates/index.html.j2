@@ -229,6 +229,7 @@
             laserCanvas.style.display = laserOn ? 'block' : 'none';
             document.body.style.cursor = laserOn ? 'crosshair' : '';
             document.getElementById('btn-laser').classList.toggle('active', laserOn);
+            toggleCursor()
         }
 
         document.addEventListener('mousemove', (e) => {
