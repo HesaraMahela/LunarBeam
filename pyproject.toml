@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Compile a Beamer PDF into a standalone HTML presentation with clickable links, overlays, and media."
 readme = "README.md"
 license = {text = "MIT"}               # or whatever license you choose
-authors = [{name = "Hesara L", email = "hmlokuhapuarachchi@gmail.com"}]
+authors = [{name = "Hesara Lokuhapuarachchi", email = "hmlokuhapuarachchi@gmail.com"}]
 keywords = ["beamer", "latex", "presentation", "html", "pdf"]
 classifiers = [
     "Development Status :: 3 - Alpha",
