@@ -29,7 +29,7 @@ def generate_html(config):
                     "url": link.get("url", ""),
                     "target_page": link.get("target_page"),
                     "x": round(link["x"] / page_width * 100, 4),
-                    "y": round(100-(link["y"] / page_height * 100), 4),
+                    "y": round(100-((link["y"]+link["h"]) / page_height * 100), 4),
                     "w": round(link["w"] / page_width * 100, 4),
                     "h": round(link["h"] / page_height * 100, 4)
                 })
